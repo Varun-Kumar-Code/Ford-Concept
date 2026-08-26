@@ -35,6 +35,7 @@ const Hero = () => {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const btnsRef = useRef<HTMLDivElement>(null);
+  const [webglAvailable, setWebglAvailable] = React.useState(true);
 
   useEffect(() => {
     const tl = gsap.timeline();
@@ -47,14 +48,14 @@ const Hero = () => {
     <section id="explore" className="relative h-screen w-full overflow-hidden bg-brand-light dark:bg-brand-dark">
       {/* 3D Canvas */}
       <div className="absolute inset-0 z-0">
-        <Canvas camera={{ position: [6, 3, 8], fov: 45 }}>
+        {webglAvailable && <Canvas camera={{ position: [6, 3, 8], fov: 45 }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setWebglAvailable(false), { once: true })}>
           <ambientLight intensity={0.3} />
           <spotLight position={[10, 10, 10]} angle={0.2} penumbra={1} intensity={2} castShadow />
           <Environment preset="city" />
           <PlaceholderVehicle />
           <ContactShadows position={[0, -0.5, 0]} opacity={0.6} scale={15} blur={2.5} far={4} />
           <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.8} maxPolarAngle={Math.PI / 2 + 0.1} />
-        </Canvas>
+        </Canvas>}
       </div>
 
       {/* Content overlay */}
