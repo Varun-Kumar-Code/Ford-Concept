@@ -6,7 +6,7 @@ const shopCollections = [
   {
     name: 'Build & Price',
     detail: 'Choose your model, trim, color, and finishing touches with ease.',
-    image: '/frames/ezgif-frame-240.jpg',
+    image: 'frames/ezgif-frame-240.jpg',
   },
   {
     name: 'Accessories',
