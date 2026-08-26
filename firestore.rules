@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /cars/{carId} {
+      allow read: if resource.data.visible == true && resource.data.status != 'hidden';
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /accessories/{accessoryId} {
+      allow read: if resource.data.visible == true && resource.data.status != 'hidden';
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
