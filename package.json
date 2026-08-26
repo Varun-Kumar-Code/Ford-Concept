@@ -19,7 +19,11 @@
     "@react-three/fiber": "^9.7.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
     "firebase": "^10.14.1",
+    "firebase-admin": "^14.3.0",
     "framer-motion": "^11.0.0",
     "gsap": "^3.12.2",
     "lenis": "^1.0.45",
@@ -28,9 +32,13 @@
     "react-dom": "^19.0.0",
     "react-router-dom": "^6.26.0",
     "tailwind-merge": "^1.14.0",
-    "three": "^0.160.0"
+    "three": "^0.160.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.3.0",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.160.0",
