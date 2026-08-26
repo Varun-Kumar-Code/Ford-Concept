@@ -9,6 +9,6 @@
 5. Install and run the API with `npm install --prefix server` and `npm run server:dev`.
 6. Run the customer app with `npm run dev` and open `/admin` for the CMS.
 
-For Vercel, deploy the `server` directory as a separate Node service and set the frontend `VITE_API_URL` environment variable to its public URL, for example `https://ford-api.example.com/api`. `http://localhost:4000/api` only works while the local Express server is running.
+For Vercel, deploy the `server` directory as a separate Node service/project and set the frontend `VITE_API_URL` environment variable to its public API URL, for example `https://ford-api.example.com/api`. `http://localhost:4000/api` only works while the local Express server is running. Do not set `VITE_API_URL` to the frontend URL `https://ford-lilac.vercel.app`; that deployment has no Express API and will return `405 Method Not Allowed` for product writes.
 
 The Express API is the only writer. Public product reads include only visible products; zero stock is returned as unavailable. Admin writes require a Firebase ID token and a matching `users` document with the `admin` role.

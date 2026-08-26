@@ -1,6 +1,7 @@
 import type { Accessory, AccessoryInput, Car, ProductInput } from '../types/inventory';
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const configuredApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const API_URL = configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`;
 
 const request = async <T>(path: string, options?: RequestInit): Promise<T> => {
   let response: Response;
