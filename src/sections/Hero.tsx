@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls, Float, ContactShadows } from '@react-three/drei';
+import { OrbitControls, Float, ContactShadows } from '@react-three/drei';
 import gsap from 'gsap';
 
 const PlaceholderVehicle = () => {
@@ -48,10 +48,12 @@ const Hero = () => {
     <section id="explore" className="relative h-screen w-full overflow-hidden bg-brand-light dark:bg-brand-dark">
       {/* 3D Canvas */}
       <div className="absolute inset-0 z-0">
-        {webglAvailable && <Canvas camera={{ position: [6, 3, 8], fov: 45 }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setWebglAvailable(false), { once: true })}>
-          <ambientLight intensity={0.3} />
+        {webglAvailable && <Canvas camera={{ position: [6, 3, 8], fov: 45 }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (event) => { event.preventDefault(); setWebglAvailable(false); }, { once: true })}>
+          <color attach="background" args={['#e8edf4']} />
+          <ambientLight intensity={0.55} />
+          <hemisphereLight args={['#dbeafe', '#172033', 1.2]} />
           <spotLight position={[10, 10, 10]} angle={0.2} penumbra={1} intensity={2} castShadow />
-          <Environment preset="city" />
+          <pointLight position={[-6, 4, -4]} intensity={1.2} color="#60a5fa" />
           <PlaceholderVehicle />
           <ContactShadows position={[0, -0.5, 0]} opacity={0.6} scale={15} blur={2.5} far={4} />
           <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.8} maxPolarAngle={Math.PI / 2 + 0.1} />
