@@ -9,6 +9,6 @@
 5. Install and run the API with `npm install --prefix server` and `npm run server:dev`.
 6. Run the customer app with `npm run dev` and open `/admin` for the CMS.
 
-For Vercel, create a separate project from the `server` directory. The included [server/vercel.json](server/vercel.json) deploys the Express app as a Vercel Node function. Set `CLIENT_ORIGIN=https://ford-lilac.vercel.app` in the backend project and set the frontend `VITE_API_URL` to the backend URL, for example `https://ford-api.vercel.app/api`. `http://localhost:4000/api` only works while the local Express server is running. Do not set `VITE_API_URL` to the frontend URL `https://ford-lilac.vercel.app`.
+For Vercel, create a separate project from the `server` directory. The included [server/vercel.json](server/vercel.json) deploys the Express app as a Vercel Node function. Set `CLIENT_ORIGIN=https://ford-lilac.vercel.app` in the backend project and redeploy the backend after every backend code change. Set the frontend `VITE_API_URL` to the backend URL, for example `https://ford-api.vercel.app/api`. `http://localhost:4000/api` only works while the local Express server is running. Do not set `VITE_API_URL` to the frontend URL `https://ford-lilac.vercel.app`.
 
 The Express API is the only writer. Public product reads include only visible products; zero stock is returned as unavailable. Admin writes require a Firebase ID token and a matching `users` document with the `admin` role.

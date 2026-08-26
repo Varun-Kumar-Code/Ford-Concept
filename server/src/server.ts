@@ -8,8 +8,16 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'https://ford-lilac.vercel.
 	.split(',')
 	.map((origin) => origin.trim())
 	.filter(Boolean);
-app.use(cors({ origin: allowedOrigins, methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization'], credentials: false }));
-app.options('*', cors({ origin: allowedOrigins, methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization'] }));
+const corsOptions = {
+	origin: (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) => {
+		callback(null, !origin || allowedOrigins.includes(origin));
+	},
+	methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+	allowedHeaders: ['Content-Type', 'Authorization'],
+	credentials: false,
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '50kb' }));
 app.get('/api/health', (_request, response) => response.json({ ok: true }));
 app.use('/api', productRouter);

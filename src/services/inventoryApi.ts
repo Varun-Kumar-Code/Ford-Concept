@@ -6,9 +6,11 @@ const API_URL = configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${config
 const request = async <T>(path: string, options?: RequestInit): Promise<T> => {
   let response: Response;
   try {
+    const headers = new Headers(options?.headers);
+    if (options?.body) headers.set('Content-Type', 'application/json');
     response = await fetch(`${API_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+      headers,
     });
   } catch {
     throw new Error(`Inventory API unavailable at ${API_URL}. Start the server with "npm run server:dev" or configure VITE_API_URL.`);
