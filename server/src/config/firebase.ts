@@ -3,6 +3,8 @@ import { getFirestore } from 'firebase-admin/firestore';
 
 const requiredFirebaseVariables = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'] as const;
 
+export const isFirebaseAdminConfigured = () => requiredFirebaseVariables.every((name) => Boolean(process.env[name]));
+
 const getFirebaseApp = () => {
   const missing = requiredFirebaseVariables.filter((name) => !process.env[name]);
   if (missing.length > 0) throw new Error(`Firebase Admin is not configured. Missing: ${missing.join(', ')}`);

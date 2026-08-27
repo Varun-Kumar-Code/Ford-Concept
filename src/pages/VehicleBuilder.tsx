@@ -28,8 +28,13 @@ const VehicleBuilder: React.FC = () => {
   const [downPayment, setDownPayment] = useState(5782);
   const [miles, setMiles] = useState(10500);
   const [vehicle, setVehicle] = useState<Car | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  useEffect(() => { if (vehicleId) inventoryApi.getCar(vehicleId).then(setVehicle).catch(() => setVehicle(null)); }, [vehicleId]);
+  useEffect(() => {
+    if (!vehicleId) { setError('Vehicle not found.'); setIsLoading(false); return; }
+    inventoryApi.getCar(vehicleId).then(setVehicle).catch((requestError: Error) => setError(requestError.message)).finally(() => setIsLoading(false));
+  }, [vehicleId]);
 
   const modelName = vehicle?.name || 'Vehicle';
   const basePrice = vehicle?.offerPrice || vehicle?.price || 0;
@@ -41,7 +46,8 @@ const VehicleBuilder: React.FC = () => {
     setSelectedMods((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
   };
 
-  if (!vehicle) return <main className="min-h-screen bg-[#f6f7f8] pt-32 text-center text-slate-600">Loading vehicle...</main>;
+  if (isLoading) return <main className="min-h-screen bg-[#f6f7f8] pt-32 text-center text-slate-600">Loading vehicle...</main>;
+  if (error || !vehicle) return <main className="min-h-screen bg-[#f6f7f8] px-6 pt-32 text-center text-slate-600"><h1 className="text-3xl font-bold text-slate-950">Unable to load vehicle</h1><p className="mx-auto mt-4 max-w-xl">{error || 'Vehicle not found.'}</p><Link to="/vehicles" className="mt-8 inline-flex bg-slate-950 px-5 py-3 font-semibold text-white">Back to vehicles</Link></main>;
   return (
     <main className="min-h-screen bg-[#f6f7f8] pt-24 text-slate-950 dark:bg-[#0b0d10] dark:text-white">
       <div className="mx-auto max-w-[1440px] px-6 py-8 md:px-12">
