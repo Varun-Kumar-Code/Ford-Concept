@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import app from '../server/src/server';
 
 export default async function handler(req: Request, res: Response) {
   const requestPath = (req.url || '/').split('?')[0];
@@ -32,14 +33,5 @@ export default async function handler(req: Request, res: Response) {
     req.url = '/api' + (req.url.startsWith('/') ? '' : '/') + req.url;
   }
   
-  // Dynamic import of server to catch compilation/import errors
-  try {
-    const serverModule = await import('../server/src/server.js');
-    const app = serverModule.default;
-    return app(req, res);
-  } catch (err) {
-    console.error('Failed to load or run Express app:', err);
-    res.setHeader('Content-Type', 'application/json');
-    return res.status(500).json({ error: 'Internal server error' });
-  }
+  return app(req, res);
 }
