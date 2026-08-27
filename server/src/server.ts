@@ -8,9 +8,10 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'https://ford-lilac.vercel.
 	.split(',')
 	.map((origin) => origin.trim())
 	.filter(Boolean);
+const isAllowedOrigin = (origin: string | undefined) => !origin || allowedOrigins.includes(origin);
 const corsOptions = {
 	origin: (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) => {
-		callback(null, !origin || allowedOrigins.includes(origin));
+		callback(null, isAllowedOrigin(origin));
 	},
 	methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 	allowedHeaders: ['Content-Type', 'Authorization'],

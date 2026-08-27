@@ -1,6 +1,6 @@
 import type { Accessory, AccessoryInput, Car, ProductInput } from '../types/inventory';
 
-const configuredApiUrl = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'https://ford-lilac.vercel.app/api')).replace(/\/$/, '');
+const configuredApiUrl = '/api';
 const API_URL = configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`;
 
 const request = async <T>(path: string, options?: RequestInit): Promise<T> => {
