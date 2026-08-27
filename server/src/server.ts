@@ -21,9 +21,14 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '50kb' }));
+app.get('/api', (_request, response) => response.json({ ok: true, service: 'ford-api', routes: ['/api/health', '/api/cars', '/api/accessories'] }));
 app.get('/api/health', (_request, response) => response.json({ ok: true, service: 'ford-api', databaseConfigured: isFirebaseAdminConfigured() }));
 app.use('/api', productRouter);
-app.use((error: Error, _request: express.Request, response: express.Response, _next: express.NextFunction) => response.status(500).json({ error: error.message || 'Internal server error' }));
+app.use((_request, response) => response.status(404).json({ error: 'API route not found' }));
+app.use((error: Error & { status?: number; type?: string }, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
+	const status = error.status === 413 || error.type === 'entity.parse.failed' ? error.status || 400 : 500;
+	return response.status(status).json({ error: status === 400 ? 'Invalid JSON request body' : 'Internal server error' });
+});
 
 export default app;
 
