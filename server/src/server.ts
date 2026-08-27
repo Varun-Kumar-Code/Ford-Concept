@@ -20,7 +20,7 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '50kb' }));
-app.get('/api/health', (_request, response) => response.json({ ok: true }));
+app.get('/api/health', (_request, response) => response.json({ ok: true, service: 'ford-api' }));
 app.use('/api', productRouter);
 app.use((error: Error, _request: express.Request, response: express.Response, _next: express.NextFunction) => response.status(500).json({ error: error.message || 'Internal server error' }));
 
