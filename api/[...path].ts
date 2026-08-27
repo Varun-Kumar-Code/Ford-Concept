@@ -1,6 +1,19 @@
 import type { Request, Response } from 'express';
 
 export default async function handler(req: Request, res: Response) {
+  const requestPath = (req.url || '/').split('?')[0];
+  if (requestPath === '/api/health' || requestPath === '/health') {
+    return res.status(200).json({
+      ok: true,
+      service: 'ford-api',
+      databaseConfigured: Boolean(
+        process.env.FIREBASE_PROJECT_ID &&
+        process.env.FIREBASE_CLIENT_EMAIL &&
+        process.env.FIREBASE_PRIVATE_KEY,
+      ),
+    });
+  }
+
   // Format URL for Express routing
   if (!req.url) req.url = '/';
   
