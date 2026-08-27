@@ -1,5 +1,4 @@
 import type { Request, Response } from 'express';
-import app from '../server/src/server';
 
 export default async function handler(req: Request, res: Response) {
   const requestPath = (req.url || '/').split('?')[0];
@@ -14,6 +13,8 @@ export default async function handler(req: Request, res: Response) {
       ),
     });
   }
+
+  const { default: app } = await import('../server/src/server');
 
   // Format URL for Express routing
   if (!req.url) req.url = '/';
