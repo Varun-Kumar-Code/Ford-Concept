@@ -171,45 +171,44 @@ export const ScrollSequence: React.FC<ScrollSequenceProps> = ({
   }, [images, requestFrameRender]);
 
   /**
-   * Map scroll progress directly to the frame index so fast scroll input cannot
-   * leave the sequence following a delayed tween.
+   * Scrub a continuous frame value so quick scroll input still plays through
+   * the intermediate frames, in either scroll direction.
    */
   useEffect(() => {
     if (!containerRef.current || frameCount <= 0) return;
 
+    const frameState = { value: currentFrameRef.current };
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: (self) => {
-          const currentProg = self.progress;
-          const clampedFrame = Math.min(
-            frameCount - 1,
-            Math.max(0, Math.round(currentProg * (frameCount - 1)))
-          );
-
+      gsap.to(frameState, {
+        value: frameCount - 1,
+        ease: 'none',
+        onUpdate: () => {
+          const currentProg = frameCount > 1 ? frameState.value / (frameCount - 1) : 0;
+          const clampedFrame = Math.min(frameCount - 1, Math.max(0, Math.round(frameState.value)));
           if (clampedFrame !== currentFrameRef.current) {
-            setCurrentFrame(clampedFrame);
-            setScrollProgress(currentProg);
-            requestFrameRender(clampedFrame);
-
-            if (onFrameChange) {
-              onFrameChange(clampedFrame, currentProg);
+            if (overlayContent) {
+              setCurrentFrame(clampedFrame);
+              setScrollProgress(currentProg);
             }
+            requestFrameRender(clampedFrame);
+            onFrameChange?.(clampedFrame, currentProg);
           }
+        },
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.35,
         },
       });
     }, containerRef);
 
-    // Force GSAP ScrollTrigger to recalculate layout after mounting
     ScrollTrigger.refresh();
 
     return () => {
-      ctx.revert(); // Clean up GSAP timelines & ScrollTriggers on unmount
+      ctx.revert();
     };
-  }, [frameCount, requestFrameRender, onFrameChange]);
+  }, [frameCount, requestFrameRender, onFrameChange, overlayContent]);
 
   return (
     <div

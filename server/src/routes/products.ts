@@ -4,8 +4,14 @@ import { z } from 'zod';
 import { getDb } from '../config/firebase.js';
 import { requireAdmin } from '../middleware/auth.js';
 
-const productSchema = z.object({ name: z.string().min(1), model: z.string().min(1), year: z.number().int().min(1900), price: z.number().nonnegative(), offerPrice: z.number().nonnegative().optional(), description: z.string().min(1), imageUrl: z.string().url(), stock: z.number().int().nonnegative(), status: z.enum(['available', 'out_of_stock', 'hidden']), visible: z.boolean() });
-const accessorySchema = productSchema.omit({ model: true, year: true });
+const colorVariantSchema = z.object({
+  name: z.string().min(1),
+  value: z.string().regex(/^#[\da-fA-F]{6}$/),
+  imageUrl: z.string().url(),
+  price: z.number().nonnegative(),
+});
+const productSchema = z.object({ name: z.string().min(1), model: z.string().min(1), year: z.number().int().min(1900), price: z.number().nonnegative(), offerPrice: z.number().nonnegative().optional(), description: z.string().min(1), imageUrl: z.string().url(), colorVariants: z.array(colorVariantSchema).optional(), stock: z.number().int().nonnegative(), status: z.enum(['available', 'out_of_stock', 'hidden']), visible: z.boolean() });
+const accessorySchema = productSchema.omit({ model: true, year: true, colorVariants: true });
 const clean = (snapshot: FirebaseFirestore.QueryDocumentSnapshot) => { const data = snapshot.data(); return { id: snapshot.id, ...data, createdAt: data.createdAt?.toDate?.()?.toISOString(), updatedAt: data.updatedAt?.toDate?.()?.toISOString() }; };
 const collection = (name: 'cars' | 'accessories') => getDb().collection(name);
 const publicList = (name: 'cars' | 'accessories') => async (_request: unknown, response: Response) => {

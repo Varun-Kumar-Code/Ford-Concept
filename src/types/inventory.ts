@@ -1,5 +1,12 @@
 export type ProductStatus = 'available' | 'out_of_stock' | 'hidden';
 
+export type CarColorVariant = {
+  name: string;
+  value: string;
+  imageUrl: string;
+  price: number;
+};
+
 export type Car = {
   id: string;
   name: string;
@@ -9,6 +16,7 @@ export type Car = {
   offerPrice?: number;
   description: string;
   imageUrl: string;
+  colorVariants?: CarColorVariant[];
   stock: number;
   status: ProductStatus;
   visible: boolean;
@@ -34,7 +42,7 @@ export type AccessoryInput = Omit<Accessory, 'id' | 'createdAt' | 'updatedAt'>;
 
 export const getCarCategory = (car: Car): 'Sedan' | 'SUV' | 'Truck' | 'More' => {
   const value = `${car.name} ${car.model}`.toLowerCase();
-  if (value.includes('f-150') || value.includes('lightning')) return 'Truck';
+  if (value.includes('f-150') || value.includes('lightning') || value.includes('ranger')) return 'Truck';
   if (value.includes('bronco') || value.includes('explorer')) return 'SUV';
   if (value.includes('mustang') && !value.includes('mach-e')) return 'Sedan';
   return 'More';

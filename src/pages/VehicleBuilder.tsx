@@ -2,14 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, ChevronDown, CreditCard, Edit3, ShieldCheck, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { inventoryApi } from '../services/inventoryApi';
-import type { Car } from '../types/inventory';
-
-const colors = [
-  { name: 'Rapid Red', value: '#b3262e', filter: 'hue-rotate(325deg) saturate(1.25)', price: 495 },
-  { name: 'Vapor Blue', value: '#6998ac', filter: 'hue-rotate(155deg) saturate(.8)', price: 0 },
-  { name: 'Shadow Black', value: '#17191c', filter: 'grayscale(1) brightness(.7)', price: 0 },
-  { name: 'Oxford White', value: '#e4e5e2', filter: 'grayscale(1) brightness(1.45)', price: 0 },
-];
+import type { Car, CarColorVariant } from '../types/inventory';
+import { isFeaturedCar } from '../data/featuredCars';
 
 const modifications = [
   { name: 'Performance Package', detail: 'Brembo brakes, MagneRide damping, performance spoiler', price: 2_995 },
@@ -21,7 +15,7 @@ const money = (value: number) => `$${value.toLocaleString('en-US')}`;
 
 const VehicleBuilder: React.FC = () => {
   const { vehicleId } = useParams();
-  const [selectedColor, setSelectedColor] = useState(colors[1]);
+  const [selectedColorName, setSelectedColorName] = useState('');
   const [selectedMods, setSelectedMods] = useState<string[]>([]);
   const [showEstimator, setShowEstimator] = useState(false);
   const [term, setTerm] = useState(36);
@@ -30,6 +24,8 @@ const VehicleBuilder: React.FC = () => {
   const [vehicle, setVehicle] = useState<Car | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [imageSrc, setImageSrc] = useState('');
+  const [imageLoadError, setImageLoadError] = useState(false);
 
   useEffect(() => {
     if (!vehicleId) { setError('Vehicle not found.'); setIsLoading(false); return; }
@@ -38,9 +34,22 @@ const VehicleBuilder: React.FC = () => {
 
   const modelName = vehicle?.name || 'Vehicle';
   const basePrice = vehicle?.offerPrice || vehicle?.price || 0;
+  const baseImageUrl = vehicle?.imageUrl?.trim() ?? '';
+  const selectedColor: CarColorVariant | undefined = vehicle?.colorVariants?.find((color) => color.name === selectedColorName)
+    ?? vehicle?.colorVariants?.[0];
+  const preferredImageUrl = selectedColor?.imageUrl?.trim() || baseImageUrl;
   const modificationsTotal = selectedMods.reduce((total, name) => total + (modifications.find((mod) => mod.name === name)?.price ?? 0), 0);
-  const vehiclePrice = basePrice + selectedColor.price + modificationsTotal;
+  const vehiclePrice = basePrice + (selectedColor?.price ?? 0) + modificationsTotal;
   const monthlyPayment = useMemo(() => Math.max(0, Math.round(((vehiclePrice - downPayment) * 0.018 + vehiclePrice / term))), [vehiclePrice, downPayment, term]);
+
+  useEffect(() => {
+    setImageSrc(preferredImageUrl);
+    setImageLoadError(false);
+  }, [preferredImageUrl]);
+
+  useEffect(() => {
+    setSelectedColorName(vehicle?.colorVariants?.[0]?.name ?? '');
+  }, [vehicle]);
 
   const toggleModification = (name: string) => {
     setSelectedMods((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name]);
@@ -52,6 +61,7 @@ const VehicleBuilder: React.FC = () => {
     <main className="min-h-screen bg-[#f6f7f8] pt-24 text-slate-950 dark:bg-[#0b0d10] dark:text-white">
       <div className="mx-auto max-w-[1440px] px-6 py-8 md:px-12">
         <Link to="/vehicles" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-brand-accent dark:text-slate-400 dark:hover:text-white"><ArrowLeft className="h-4 w-4" /> All vehicles</Link>
+        {vehicle && isFeaturedCar(vehicle) && <p className="mt-5 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Sample model: pricing and availability are illustrative, not live inventory.</p>}
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_430px]">
           <section className="min-h-[650px] overflow-hidden bg-white dark:bg-[#12161b]">
             <div className="flex items-center justify-between px-7 pt-7">
@@ -60,7 +70,19 @@ const VehicleBuilder: React.FC = () => {
             </div>
             <div className="relative flex min-h-[440px] items-center justify-center overflow-hidden bg-gradient-to-br from-slate-100 via-white to-slate-200 dark:from-slate-900 dark:via-[#12161b] dark:to-slate-800">
               <div className="absolute inset-x-0 top-1/2 h-32 -translate-y-1/2 bg-white/50 blur-3xl dark:bg-black/30" />
-              <img src={vehicle.imageUrl} alt={`${modelName} configured vehicle`} style={{ filter: selectedColor.filter }} className="relative z-10 h-auto w-[92%] max-w-4xl object-contain mix-blend-multiply transition duration-500 dark:mix-blend-screen" />
+              {imageLoadError
+                ? <p className="relative z-10 text-sm text-slate-500 dark:text-slate-400">Vehicle image could not be loaded.</p>
+                : imageSrc
+                  ? <img
+                    src={imageSrc}
+                    alt={`${modelName}${selectedColor ? ` in ${selectedColor.name}` : ''}`}
+                    onError={() => {
+                      if (imageSrc !== baseImageUrl && baseImageUrl) setImageSrc(baseImageUrl);
+                      else setImageLoadError(true);
+                    }}
+                    className="relative z-10 h-[320px] w-[92%] max-w-4xl object-contain transition duration-500 md:h-[420px]"
+                  />
+                  : <p className="relative z-10 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">Loading vehicle image...</p>}
               <div className="absolute bottom-5 left-7 text-xs uppercase tracking-[0.2em] text-slate-400">Exterior studio / 360° view</div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-5 border-t border-slate-200 px-7 py-6 dark:border-white/10">
@@ -73,8 +95,10 @@ const VehicleBuilder: React.FC = () => {
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-accent dark:text-blue-400">Configure</p>
             <h2 className="mt-2 text-2xl font-bold">Make it yours.</h2>
             <div className="mt-8 border-b border-slate-200 pb-7 dark:border-white/10">
-              <div className="flex items-center justify-between"><h3 className="font-semibold">Exterior color</h3><span className="text-sm text-slate-500">{selectedColor.name}</span></div>
-              <div className="mt-5 flex gap-3">{colors.map((color) => <button key={color.name} aria-label={color.name} title={color.name} onClick={() => setSelectedColor(color)} className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${selectedColor.name === color.name ? 'border-brand-accent' : 'border-transparent'}`}><span className="h-7 w-7 rounded-full border border-black/10" style={{ backgroundColor: color.value }} /></button>)}</div>
+              <div className="flex items-center justify-between"><h3 className="font-semibold">Exterior color</h3><span className="text-sm text-slate-500">{selectedColor?.name ?? 'Standard image'}</span></div>
+              {vehicle.colorVariants?.length
+                ? <div className="mt-5 flex flex-wrap gap-3">{vehicle.colorVariants.map((color) => <button key={color.name} type="button" aria-label={`Select ${color.name}`} aria-pressed={selectedColor?.name === color.name} title={color.name} onClick={() => setSelectedColorName(color.name)} className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${selectedColor?.name === color.name ? 'border-brand-accent' : 'border-transparent'}`}><span className="h-7 w-7 rounded-full border border-black/10" style={{ backgroundColor: color.value }} /></button>)}</div>
+                : <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">No alternate color images are configured for this vehicle.</p>}
             </div>
             <div className="border-b border-slate-200 py-7 dark:border-white/10">
               <h3 className="font-semibold">Add modifications</h3>

@@ -11,11 +11,11 @@ const Footer: React.FC = () => {
     { label: 'Explore Vehicles', href: '/vehicles' },
     { label: 'Shop', href: '/shop' },
     { label: 'Electric', href: '/electric' },
-    { label: 'Contact', href: 'mailto:ford@example.com' },
+    { label: 'Contact', href: 'mailto:ford.concept@example.com' },
   ];
 
   const contactInfo = [
-    { icon: Mail, label: 'ford@example.com', href: 'mailto:ford@example.com' },
+    { icon: Mail, label: 'ford.concept@example.com', href: 'mailto:ford.concept@example.com' },
     { icon: Phone, label: '+1 (555) 123-4567', href: 'tel:+15551234567' },
   ];
 
@@ -31,7 +31,7 @@ const Footer: React.FC = () => {
             viewport={{ once: true }}
             className="col-span-1 md:col-span-1"
           >
-            <h3 className="text-2xl font-bold mb-4">Ford Vehicle Experience</h3>
+            <h3 className="text-2xl font-bold mb-4">FORD CONCEPT</h3>
             <p className="text-blue-200 text-sm leading-relaxed">
               Experience the future of automotive innovation with our premium collection of vehicles designed for performance, safety, and sustainability.
             </p>
@@ -125,7 +125,7 @@ const Footer: React.FC = () => {
           className="border-t border-blue-800 mt-8 pt-8 text-center"
         >
           <p className="text-blue-200 text-sm">
-            © {currentYear} Ford Vehicle Experience. All rights reserved.
+            © {currentYear} Ford Concept. All rights reserved.
           </p>
         </motion.div>
       </div>

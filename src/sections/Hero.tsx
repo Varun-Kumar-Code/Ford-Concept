@@ -48,8 +48,7 @@ const Hero = () => {
     <section id="explore" className="relative h-screen w-full overflow-hidden bg-brand-light dark:bg-brand-dark">
       {/* 3D Canvas */}
       <div className="absolute inset-0 z-0">
-        {webglAvailable && <Canvas camera={{ position: [6, 3, 8], fov: 45 }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (event) => { event.preventDefault(); setWebglAvailable(false); }, { once: true })}>
-          <color attach="background" args={['#e8edf4']} />
+        {webglAvailable && <Canvas camera={{ position: [6, 3, 8], fov: 45 }} gl={{ alpha: true }} onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (event) => { event.preventDefault(); setWebglAvailable(false); }, { once: true })}>
           <ambientLight intensity={0.55} />
           <hemisphereLight args={['#dbeafe', '#172033', 1.2]} />
           <spotLight position={[10, 10, 10]} angle={0.2} penumbra={1} intensity={2} castShadow />

@@ -3,10 +3,67 @@ import { ArrowRight, BatteryCharging, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { inventoryApi } from '../services/inventoryApi';
 import { getDrivetrain, type Car } from '../types/inventory';
+import { featuredCars } from '../data/featuredCars';
+import InlineVideo from '../components/InlineVideo';
+
+const featuredElectricModels = featuredCars.filter((car) => getDrivetrain(car) === '100% Electric');
+const featuredElectricModel = featuredElectricModels[0];
 
 const ElectricPage: React.FC = () => {
   const [models, setModels] = useState<Car[]>([]);
-  useEffect(() => { inventoryApi.getCars().then((cars) => setModels(cars.filter((car) => getDrivetrain(car) === '100% Electric'))).catch(() => setModels([])); }, []);
-  return <main className="bg-brand-light pt-24 text-brand-dark dark:bg-brand-dark dark:text-white"><section className="relative isolate overflow-hidden bg-slate-950 text-white"><img src="https://www.assets.ford.com/adobe/assets/urn:aaid:aem:db43c164-9c2b-4e08-8760-d8b7eb48d52b/as/26_FRD_MST_60983_GT_Conv_Orange_Fury.webp?max-quality=75&crop-names=1_16x7&width=1920" alt="Ford electric" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-950/40" /><div className="mx-auto max-w-7xl px-6 py-24 md:px-12"><BatteryCharging className="mb-6 h-9 w-9 text-emerald-300" /><h1 className="text-5xl font-bold tracking-tight md:text-8xl">Quiet power. Wide open.</h1><p className="mt-6 max-w-xl text-lg text-slate-200">Go farther with instant torque, thoughtful range, and electric capability tuned for real life.</p><Link to="#electric-models" className="mt-10 inline-flex items-center gap-3 border-b border-white pb-3 text-sm font-semibold uppercase tracking-[0.16em]">Explore electric <ArrowRight className="h-4 w-4" /></Link></div></section><section id="electric-models" className="mx-auto max-w-7xl px-6 py-20 md:px-12"><p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-accent">Electric lineup</p><h2 className="mb-10 mt-3 text-4xl font-bold md:text-6xl">Drive change.</h2><div className="grid gap-6 md:grid-cols-3">{models.map((model) => <article key={model.id} className="overflow-hidden border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.04]"><div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={model.imageUrl} alt={model.name} className="h-full w-full object-cover" /></div><div className="p-7"><h3 className="text-2xl font-semibold">{model.name}</h3><p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{model.description}</p><Link to={`/vehicles/${model.id}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-brand-accent">Discover model <ChevronRight className="h-4 w-4" /></Link></div></article>)}</div></section></main>;
+  const [inventoryNotice, setInventoryNotice] = useState('');
+
+  useEffect(() => {
+    inventoryApi.getCars()
+      .then((cars) => {
+        const electricCars = cars.filter((car) => getDrivetrain(car) === '100% Electric');
+        if (electricCars.length > 0) {
+          setModels(electricCars);
+          return;
+        }
+        setModels(featuredElectricModels);
+        setInventoryNotice('No live electric vehicles are listed yet. Showing a featured model; prices and availability are examples.');
+      })
+      .catch((requestError: Error) => {
+        setModels(featuredElectricModels);
+        setInventoryNotice(`Live inventory is unavailable (${requestError.message}). Showing a featured model; prices and availability are examples.`);
+      });
+  }, []);
+
+  return (
+    <main className="bg-brand-light pt-24 text-brand-dark dark:bg-brand-dark dark:text-white">
+      <section className="relative isolate overflow-hidden bg-slate-950 text-white">
+        <img src={featuredElectricModel?.imageUrl ?? '/frames/ezgif-frame-030.jpg'} alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-950/40" />
+        <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
+          <BatteryCharging className="mb-6 h-9 w-9 text-emerald-300" />
+          <h1 className="text-5xl font-bold tracking-tight md:text-8xl">Quiet power. Wide open.</h1>
+          <p className="mt-6 max-w-xl text-lg text-slate-200">Go farther with instant torque, thoughtful range, and electric capability tuned for real life.</p>
+          <Link to="#electric-models" className="mt-10 inline-flex items-center gap-3 border-b border-white pb-3 text-sm font-semibold uppercase tracking-[0.16em]">Explore electric <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+      <InlineVideo
+        src="https://packaged-media.redd.it/ud310hxm0fjh1/pb/m2-res_432p.mp4?m=DASHPlaylist.mpd&c=wh_ben_en&var=sgpssan&v=1&e=1796079600&s=29cad1d81360fa0f22235607164dfef363e180a3"
+        label="Electric"
+      />
+      <section id="electric-models" className="mx-auto max-w-7xl px-6 py-20 md:px-12">
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-accent">Electric lineup</p>
+        <h2 className="mb-10 mt-3 text-4xl font-bold md:text-6xl">Drive change.</h2>
+        {inventoryNotice && <p role="status" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{inventoryNotice}</p>}
+        <div className="grid gap-6 md:grid-cols-3">
+          {models.map((model) => (
+            <article key={model.id} className="overflow-hidden border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.04]">
+              <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={model.imageUrl} alt={model.name} className="h-full w-full object-cover" /></div>
+              <div className="p-7">
+                <h3 className="text-2xl font-semibold">{model.name}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{model.description}</p>
+                <Link to={`/vehicles/${model.id}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-brand-accent">Discover model <ChevronRight className="h-4 w-4" /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
 };
 export default ElectricPage;

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Check, ChevronRight, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import InlineVideo from '../components/InlineVideo';
 
 const shopCollections = [
   {
@@ -39,6 +40,11 @@ const ShopPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <InlineVideo
+        src="https://videos.pexels.com/video-files/16017073/16017073-hd_1920_1080_60fps.mp4"
+        label="Shop"
+      />
 
       <section id="shop-collection" className="mx-auto max-w-7xl px-6 py-20 md:px-12">
         <div className="mb-10 flex items-end justify-between gap-6">
