@@ -47,7 +47,7 @@ const ElectricPage: React.FC = () => {
         label="Electric"
       />
       <section id="electric-models" className="mx-auto max-w-7xl px-6 py-20 md:px-12">
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-accent">Electric lineup</p>
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-accent dark:text-blue-400">Electric lineup</p>
         <h2 className="mb-10 mt-3 text-4xl font-bold md:text-6xl">Drive change.</h2>
         {inventoryNotice && <p role="status" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{inventoryNotice}</p>}
         <div className="grid gap-6 md:grid-cols-3">
@@ -57,7 +57,7 @@ const ElectricPage: React.FC = () => {
               <div className="p-7">
                 <h3 className="text-2xl font-semibold">{model.name}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{model.description}</p>
-                <Link to={`/vehicles/${model.id}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-brand-accent">Discover model <ChevronRight className="h-4 w-4" /></Link>
+                <Link to={`/vehicles/${model.id}`} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-brand-accent dark:text-blue-400">Discover model <ChevronRight className="h-4 w-4" /></Link>
               </div>
             </article>
           ))}
