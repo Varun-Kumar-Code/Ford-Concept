@@ -26,7 +26,7 @@ const ElectricPage: React.FC = () => {
       })
       .catch((requestError: Error) => {
         setModels(featuredElectricModels);
-        // setInventoryNotice(`Live inventory is unavailable (${requestError.message}). Showing a featured model; prices and availability are examples.`);
+        //setInventoryNotice(`Live inventory is unavailable (${requestError.message}). Showing a featured model; prices and availability are examples.`);
       });
   }, []);
 
