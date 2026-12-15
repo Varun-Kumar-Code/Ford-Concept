@@ -33,7 +33,7 @@ const VehiclePage: React.FC = () => {
           return;
         }
         setVehicles(featuredCars);
-        setInventoryNotice('No live vehicles are listed yet. Showing featured models; prices and availability are examples.');
+        // setInventoryNotice('No live vehicles are listed yet. Showing featured models; prices and availability are examples.');
       })
       .catch((requestError: Error) => {
         setVehicles(featuredCars);

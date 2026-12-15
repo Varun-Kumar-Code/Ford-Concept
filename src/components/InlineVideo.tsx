@@ -29,7 +29,7 @@ const InlineVideo: React.FC<InlineVideoProps> = ({ label, src }) => {
   };
 
   return (
-    <section aria-label={`${label} video`} className="mx-auto max-w-7xl px-6 pb-16 md:px-12">
+    <section aria-label={`${label} video`} className="mx-auto max-w-7xl px-6 pt-8 pb-16 md:px-12 md:pt-12">
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-950 shadow-xl">
         <video
           ref={videoRef}

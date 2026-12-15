@@ -22,11 +22,11 @@ const ElectricPage: React.FC = () => {
           return;
         }
         setModels(featuredElectricModels);
-        setInventoryNotice('No live electric vehicles are listed yet. Showing a featured model; prices and availability are examples.');
+        // setInventoryNotice('No live electric vehicles are listed yet. Showing a featured model; prices and availability are examples.');
       })
       .catch((requestError: Error) => {
         setModels(featuredElectricModels);
-        setInventoryNotice(`Live inventory is unavailable (${requestError.message}). Showing a featured model; prices and availability are examples.`);
+        // setInventoryNotice(`Live inventory is unavailable (${requestError.message}). Showing a featured model; prices and availability are examples.`);
       });
   }, []);
 

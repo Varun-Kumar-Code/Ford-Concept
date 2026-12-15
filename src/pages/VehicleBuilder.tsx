@@ -61,7 +61,11 @@ const VehicleBuilder: React.FC = () => {
     <main className="min-h-screen bg-[#f6f7f8] pt-24 text-slate-950 dark:bg-[#0b0d10] dark:text-white">
       <div className="mx-auto max-w-[1440px] px-6 py-8 md:px-12">
         <Link to="/vehicles" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-brand-accent dark:text-slate-400 dark:hover:text-white"><ArrowLeft className="h-4 w-4" /> All vehicles</Link>
-        {vehicle && isFeaturedCar(vehicle) && <p className="mt-5 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Sample model: pricing and availability are illustrative, not live inventory.</p>}
+        {vehicle && isFeaturedCar(vehicle)
+  
+        // && <p className="mt-5 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Sample model: pricing and availability are illustrative, not live inventory.</p>
+        }
+        
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_430px]">
           <section className="min-h-[650px] overflow-hidden bg-white dark:bg-[#12161b]">
             <div className="flex items-center justify-between px-7 pt-7">
