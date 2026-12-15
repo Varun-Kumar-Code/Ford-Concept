@@ -48,7 +48,11 @@ export const getCarCategory = (car: Car): 'Sedan' | 'SUV' | 'Truck' | 'More' => 
   return 'More';
 };
 
-export const getDrivetrain = (car: Car) => {
+export const getDrivetrain = (car: Car): '100% Electric' | 'Hybrid' | 'Petrol' => {
   const value = `${car.name} ${car.model}`.toLowerCase();
-  return value.includes('electric') || value.includes('lightning') || value.includes('mach-e') || value.includes('e-transit') ? '100% Electric' : 'Petrol';
+  if (value.includes('electric') || value.includes('lightning') || value.includes('mach-e') || value.includes('e-transit')) {
+    return '100% Electric';
+  }
+  if (value.includes('hybrid') || value.includes('powerboost')) return 'Hybrid';
+  return 'Petrol';
 };

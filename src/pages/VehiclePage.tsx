@@ -6,7 +6,7 @@ import { getCarCategory, getDrivetrain, type Car } from '../types/inventory';
 import { featuredCars, isFeaturedCar } from '../data/featuredCars';
 
 const categoryOptions = ['All', 'Sedan', 'SUV', 'Truck', 'More'];
-const drivetrainOptions = ['All', '100% Electric', 'Petrol'];
+const drivetrainOptions = ['All', '100% Electric', 'Hybrid', 'Petrol'];
 const formatCurrency = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
 const matchesCarName = (vehicle: Car, query: string) => {
   const searchableName = `${vehicle.name} ${vehicle.model}`.toLowerCase();
