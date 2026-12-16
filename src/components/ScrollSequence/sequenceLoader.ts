@@ -41,14 +41,15 @@ export function preloadSequenceImages({
   const images: (HTMLImageElement | null)[] = new Array(frameCount).fill(null);
   let loadedCount = 0;
   let isCancelled = false;
+  let lastReportedProgress = -1;
 
   const updateProgress = () => {
     if (isCancelled) return;
     loadedCount++;
     const progress = Math.min(100, Math.round((loadedCount / frameCount) * 100));
-    if (onProgress) {
-      // Pass a shallow copy so React detects state change for progressive rendering
-      onProgress(progress, loadedCount, frameCount, [...images]);
+    if (onProgress && (progress === 100 || progress - lastReportedProgress >= 5)) {
+      lastReportedProgress = progress;
+      onProgress(progress, loadedCount, frameCount, images);
     }
   };
 
@@ -107,7 +108,7 @@ export function preloadSequenceImages({
     if (isCancelled) return;
 
     if (frameCount === 1) {
-      resolve([...images]);
+      resolve(images);
       return;
     }
 
@@ -150,7 +151,7 @@ export function preloadSequenceImages({
     // Then backfill remaining frames
     await loadBatch(remainingIndices);
     
-    resolve([...images]);
+    resolve(images);
   });
 
   return { promise, cancel };

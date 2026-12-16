@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useImageSequence } from './useImageSequence';
 import { drawCanvasFrame } from './canvasRenderer';
+import { getNextSequenceFrame } from './frameSequence';
 import './ScrollSequence.css';
 
 // Ensure GSAP ScrollTrigger plugin is registered
@@ -87,6 +88,7 @@ export const ScrollSequence: React.FC<ScrollSequenceProps> = ({
 
   // RAF render optimization refs
   const currentFrameRef = useRef<number>(0);
+  const targetFrameRef = useRef<number>(0);
   const rafIdRef = useRef<number | null>(null);
   const imagesRef = useRef<(HTMLImageElement | null)[]>(images);
 
@@ -122,83 +124,80 @@ export const ScrollSequence: React.FC<ScrollSequenceProps> = ({
   );
 
   /**
-   * Schedule frame render on RAF
+   * Walk each frame between the current position and the latest scroll target.
    */
   const requestFrameRender = useCallback(
-    (frameIdx: number) => {
-      currentFrameRef.current = frameIdx;
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
+    (frameIdx: number, updateTarget = true) => {
+      if (updateTarget) {
+      targetFrameRef.current = Math.min(Math.max(0, frameCount - 1), Math.max(0, frameIdx));
       }
-      rafIdRef.current = requestAnimationFrame(() => {
-        renderCurrentFrame(frameIdx);
-        rafIdRef.current = null;
-      });
+      if (rafIdRef.current !== null) return;
+
+      const renderNextFrame = () => {
+        const currentFrame = currentFrameRef.current;
+        const nextFrame = getNextSequenceFrame(currentFrame, targetFrameRef.current);
+        renderCurrentFrame(nextFrame);
+
+        if (nextFrame !== currentFrame) {
+          currentFrameRef.current = nextFrame;
+          const progress = frameCount > 1 ? nextFrame / (frameCount - 1) : 0;
+          if (overlayContent) {
+            setCurrentFrame(nextFrame);
+            setScrollProgress(progress);
+          }
+          onFrameChange?.(nextFrame, progress);
+        }
+
+        if (nextFrame !== targetFrameRef.current) {
+          rafIdRef.current = requestAnimationFrame(renderNextFrame);
+        } else {
+          rafIdRef.current = null;
+        }
+      };
+
+      rafIdRef.current = requestAnimationFrame(renderNextFrame);
     },
-    [renderCurrentFrame]
+    [frameCount, onFrameChange, overlayContent, renderCurrentFrame]
   );
 
   useEffect(() => {
-    let observer: ResizeObserver | null = null;
-    
-    if (containerRef.current) {
-      observer = new ResizeObserver(() => {
-        // Force a redraw with the new canvas dimensions
-        // Passing true or just relying on requestFrameRender caching
-        // Actually, canvas width/height are derived from canvas.clientWidth in canvasRenderer
-        // So we can just call requestFrameRender which will evaluate and draw if needed.
-        // Wait, if canvas dimensions change, we must force a draw. We'll clear the last cached dimensions.
-        if (canvasRef.current) {
-          (canvasRef.current as any).__lastWidth = 0;
-        }
-        requestFrameRender(currentFrameRef.current);
-      });
-      observer.observe(containerRef.current);
-    }
+    const container = containerRef.current;
+    if (!container) return;
 
-    if (images.length > 0) {
-      requestFrameRender(currentFrameRef.current);
-    }
+    const observer = new ResizeObserver(() => {
+      if (canvasRef.current) {
+        const canvas = canvasRef.current as HTMLCanvasElement & { __lastWidth?: number; __lastHeight?: number };
+        canvas.__lastWidth = 0;
+        canvas.__lastHeight = 0;
+      }
+      requestFrameRender(currentFrameRef.current, false);
+    });
+    observer.observe(container);
 
     return () => {
-      if (observer) {
-        observer.disconnect();
-      }
+      observer.disconnect();
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
       }
     };
+  }, [requestFrameRender]);
+
+  useEffect(() => {
+    imagesRef.current = images;
+    requestFrameRender(currentFrameRef.current, false);
   }, [images, requestFrameRender]);
 
-  /**
-   * Scrub a continuous frame value so quick scroll input still plays through
-   * the intermediate frames, in either scroll direction.
-   */
   useEffect(() => {
     if (!containerRef.current || frameCount <= 0) return;
 
-    const frameState = { value: currentFrameRef.current };
     const ctx = gsap.context(() => {
-      gsap.to(frameState, {
-        value: frameCount - 1,
-        ease: 'none',
-        onUpdate: () => {
-          const currentProg = frameCount > 1 ? frameState.value / (frameCount - 1) : 0;
-          const clampedFrame = Math.min(frameCount - 1, Math.max(0, Math.round(frameState.value)));
-          if (clampedFrame !== currentFrameRef.current) {
-            if (overlayContent) {
-              setCurrentFrame(clampedFrame);
-              setScrollProgress(currentProg);
-            }
-            requestFrameRender(clampedFrame);
-            onFrameChange?.(clampedFrame, currentProg);
-          }
-        },
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.35,
+      ScrollTrigger.create({
+        trigger: containerRef.current,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => {
+          requestFrameRender(Math.round(self.progress * (frameCount - 1)));
         },
       });
     }, containerRef);
@@ -208,7 +207,7 @@ export const ScrollSequence: React.FC<ScrollSequenceProps> = ({
     return () => {
       ctx.revert();
     };
-  }, [frameCount, requestFrameRender, onFrameChange, overlayContent]);
+  }, [frameCount, requestFrameRender]);
 
   return (
     <div
