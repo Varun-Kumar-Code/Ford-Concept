@@ -73,7 +73,7 @@ chatRouter.post('/chat', async (request: Request, response: Response) => {
     return response.status(503).json({ error: 'The chat assistant is not configured. Add GEMINI_API_KEY to the API server environment.' });
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   const contents = [
     ...parsed.data.history.map(({ role, text }) => ({
       role,

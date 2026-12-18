@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { featuredCars, isFeaturedCar } from '../data/featuredCars';
 import { inventoryApi } from '../services/inventoryApi';
+import { requestChatReply, type ChatHistoryMessage } from '../services/chatApi';
 import type { Car } from '../types/inventory';
 
 type ChatMessage = {
@@ -58,7 +59,7 @@ const VehicleChatbot: React.FC = () => {
     const text = content.trim();
     if (!text || isSending) return;
 
-    const conversationHistory = messages
+    const conversationHistory: ChatHistoryMessage[] = messages
       .filter((message) => message.id !== 'welcome')
       .slice(-10)
       .map((message) => ({
@@ -81,19 +82,7 @@ const VehicleChatbot: React.FC = () => {
         status: car.status,
         isSample: isFeaturedCar(car),
       }));
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history: conversationHistory, vehicles: catalog }),
-      });
-      const result = await response.json() as { reply?: unknown; error?: unknown };
-      if (!response.ok) {
-        throw new Error(typeof result.error === 'string' ? result.error : 'The assistant could not answer right now. Please try again.');
-      }
-      const reply = result.reply;
-      if (typeof reply !== 'string' || !reply.trim()) {
-        throw new Error('The assistant returned an empty answer. Please try asking another way.');
-      }
+      const reply = await requestChatReply({ message: text, history: conversationHistory, vehicles: catalog });
 
       setMessages((current) => [...current, {
         id: `assistant-${Date.now()}`,
