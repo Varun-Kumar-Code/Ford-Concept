@@ -30,7 +30,26 @@ type GeminiResponse = {
       parts?: Array<{ text?: string }>;
     };
   }>;
-  error?: { message?: string };
+  error?: { code?: number; status?: string; message?: string };
+};
+
+export const getGeminiChatErrorMessage = (status: number, error?: GeminiResponse['error']) => {
+  if (error?.status === 'RESOURCE_EXHAUSTED') {
+    return 'The Gemini API quota for this project or key has been reached. Check the project quota and billing, then try again.';
+  }
+  if (status === 429) {
+    return 'The assistant is busy right now. Please wait a moment and try again.';
+  }
+  if (status === 401 || status === 403) {
+    return 'Gemini rejected the API key or access. Check that the key is active and Gemini API access is enabled for its Google project.';
+  }
+  if (status === 404) {
+    return 'Gemini could not find the configured model. Check GEMINI_MODEL and confirm that the model is available to this API key.';
+  }
+  if (status === 400) {
+    return 'Gemini rejected the request. Check the configured model and its API compatibility.';
+  }
+  return 'The assistant could not answer right now. Please check the Gemini API configuration and try again.';
 };
 
 const systemInstruction = (vehicles: z.infer<typeof vehicleSchema>[]) => [
@@ -100,11 +119,13 @@ chatRouter.post('/chat', async (request: Request, response: Response) => {
   }
 
   if (!geminiResponse.ok) {
-    console.error(`Gemini chat returned HTTP ${geminiResponse.status}: ${result.error?.message ?? 'No error details'}`);
-    if (geminiResponse.status === 429) {
-      return response.status(429).json({ error: 'The assistant is busy right now. Please wait a moment and try again.' });
-    }
-    return response.status(502).json({ error: 'The assistant could not answer right now. Please check the Gemini API key and model configuration.' });
+    console.error(
+      `Gemini chat returned HTTP ${geminiResponse.status} for model ${model} (${result.error?.status ?? 'unknown'}): ${result.error?.message ?? 'No error details'}`,
+    );
+    const statusCode = geminiResponse.status === 429 ? 429 : 502;
+    return response.status(statusCode).json({
+      error: getGeminiChatErrorMessage(geminiResponse.status, result.error),
+    });
   }
 
   const reply = result.candidates?.[0]?.content?.parts
