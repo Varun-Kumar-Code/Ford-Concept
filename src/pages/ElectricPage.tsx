@@ -58,7 +58,7 @@ const ElectricPage: React.FC = () => {
         <div className="grid gap-6 md:grid-cols-3">
           {models.map((model) => (
             <article key={model.id} className="overflow-hidden border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.04]">
-              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-950">
                 <img src={model.imageUrl} alt={model.name} className="h-full w-full object-cover" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900">
                   {getDrivetrain(model)}{isFeaturedCar(model) ? ' · Featured' : ''}

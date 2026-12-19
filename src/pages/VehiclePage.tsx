@@ -74,7 +74,7 @@ const VehiclePage: React.FC = () => {
             const available = featured || (vehicle.stock > 0 && vehicle.status === 'available');
             return (
               <article key={vehicle.id} className="group overflow-hidden border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
-                <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-900">
+                <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-950">
                   <img src={vehicle.imageUrl} alt={vehicle.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-900">
                     {featured ? 'Featured model' : available ? getDrivetrain(vehicle) : 'Out of stock'}
