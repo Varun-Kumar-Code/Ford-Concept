@@ -38,7 +38,7 @@ const ElectricPage: React.FC = () => {
   return (
     <main className="bg-brand-light pt-24 text-brand-dark transition-colors duration-500 dark:bg-brand-dark dark:text-white">
       <section className="relative isolate overflow-hidden bg-slate-950 text-white">
-        <img src='https://www.reuters.com/resizer/v2/TFEA6GYKMRLZLELOZUQ2P26RPY.jpg?auth=2c21554d80f221c6dad3782bbe0e002c3f5138b65223427821e3a52380d74a91&width=1920&quality=80' alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <img src='https://weudealerimagesprd.blob.core.windows.net/ie1/siteassets/ford-mustang_mach_e-FoE-SHOT_13_Mach-E_AWD_Front_3_4_Static_Plugged_FINAL-16x9-2160x1215-fc.jpg.renditions.e.jpeg' alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-950/20" />
         <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
           <div className="max-w-2xl">
