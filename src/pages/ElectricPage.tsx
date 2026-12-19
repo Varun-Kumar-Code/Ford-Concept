@@ -36,15 +36,21 @@ const ElectricPage: React.FC = () => {
   }, []);
 
   return (
-    <main className="bg-brand-light pt-24 text-brand-dark dark:bg-brand-dark dark:text-white">
+    <main className="bg-brand-light pt-24 text-brand-dark transition-colors duration-500 dark:bg-brand-dark dark:text-white">
       <section className="relative isolate overflow-hidden bg-slate-950 text-white">
-        <img src={featuredElectricModel?.imageUrl ?? '/frames/ezgif-frame-030.jpg'} alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-950/40" />
+        <img src='https://www.reuters.com/resizer/v2/TFEA6GYKMRLZLELOZUQ2P26RPY.jpg?auth=2c21554d80f221c6dad3782bbe0e002c3f5138b65223427821e3a52380d74a91&width=1920&quality=80' alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-emerald-950/20" />
         <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-          <BatteryCharging className="mb-6 h-9 w-9 text-emerald-300" />
-          <h1 className="text-5xl font-bold tracking-tight md:text-8xl">Electrified for what&apos;s next.</h1>
-          <p className="mt-6 max-w-xl text-lg text-slate-200">Explore all-electric Ford vehicles and hybrid trucks with powertrain options for work and everyday driving.</p>
-          <Link to="#electric-models" className="mt-10 inline-flex items-center gap-3 border-b border-white pb-3 text-sm font-semibold uppercase tracking-[0.16em]">Explore electric <ArrowRight className="h-4 w-4" /></Link>
+          <div className="max-w-2xl">
+            <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-blue-200">
+              <BatteryCharging className="mb--1 h-9 w-9 text-emerald-300" />
+            </div>
+            <h1 className="text-5xl font-bold tracking-tight md:text-8xl">Electrified for what&apos;s next.</h1>
+            <p className="mt-6 max-w-xl text-lg text-slate-200">Explore all-electric Ford vehicles and hybrid trucks with powertrain options for work and everyday driving.</p>
+            <Link to="#electric-models" className="mt-10 inline-flex items-center gap-3 border-b border-white pb-3 text-sm font-semibold uppercase tracking-[0.16em]">
+              Explore electric <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
       <InlineVideo

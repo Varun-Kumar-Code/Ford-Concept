@@ -107,7 +107,8 @@ const FlashcardPage: React.FC = () => {
   return (
     <main className="min-h-screen bg-brand-light pt-24 text-brand-dark transition-colors duration-500 dark:bg-brand-dark dark:text-white">
       <section className="relative isolate overflow-hidden bg-slate-950 text-white">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-900/70 via-slate-950 to-slate-950" />
+        <img src='https://www.kenganleyfordparma.com/static/dealer-16809/Ford_Service_4953_RET.jpg' alt="Ford Mustang Mach-E" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-200/5 via-slate-950 to-slate-950" />
         <div className="mx-auto max-w-7xl px-6 py-20 md:px-12 md:py-28">
           <div className="max-w-3xl">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">
