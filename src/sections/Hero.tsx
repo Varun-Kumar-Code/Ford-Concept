@@ -62,7 +62,7 @@ const Hero = () => {
       {/* Content overlay */}
       <div className="absolute inset-0 z-10 flex flex-col justify-center items-center text-center px-4 bg-gradient-to-t from-white/90 via-white/30 to-transparent dark:from-black/90 dark:via-black/30 pointer-events-none">
         <h1 ref={headingRef} className="text-6xl md:text-8xl lg:text-9xl font-bold text-brand-dark dark:text-white tracking-tighter mb-6 drop-shadow-2xl">
-          Designed For <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">Tomorrow.</span>
+          Designed For <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">You.</span>
         </h1>
         <p ref={textRef} className="max-w-2xl text-lg md:text-xl text-gray-700 dark:text-gray-300 mb-10 font-light tracking-wide">
           Experience an immersive concept showcasing modern vehicle technology through cinematic storytelling, interactive 3D experiences, and innovative frontend engineering.
